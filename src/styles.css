@@ -122,6 +122,74 @@ h1 {
   color: #9fb0ff;
 }
 
+.showdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  container-type: inline-size;
+  background: rgb(11 13 18 / 0.8);
+  text-align: center;
+  line-height: 1;
+  animation: arrive 0.15s ease-out;
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 24cqw 1fr;
+  gap: 4cqw 3cqw;
+  align-items: center;
+  width: 94cqw;
+  font-size: 6cqw;
+}
+
+.versus .move {
+  font-size: 8cqw;
+  text-transform: capitalize;
+}
+
+.who img {
+  display: block;
+  width: 24cqw;
+  margin: -3cqw auto -4cqw;
+  image-rendering: pixelated;
+}
+
+.hurts {
+  width: 100%;
+  overflow: visible;
+  fill: #ff2020;
+  stroke: #fff;
+  stroke-width: 2;
+  animation: jab 0.45s ease-in-out infinite alternate;
+}
+
+.even {
+  color: var(--muted);
+}
+
+.showdown strong {
+  font-size: 10cqw;
+  font-weight: 400;
+}
+
+.showdown .player1 {
+  color: #ff7dab;
+}
+
+.showdown .player2 {
+  color: #9fb0ff;
+}
+
+@keyframes jab {
+  to {
+    scale: 1.12;
+  }
+}
+
 .win {
   position: absolute;
   inset: 0;
@@ -569,8 +637,108 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .heart,
+  .hurts,
+  .showdown,
   .count,
   .win {
     animation: none;
+  }
+}
+
+/*
+ * Phones held upright. Safari's bars leave an iPhone about 390x660, so the
+ * arena takes the full width and the controls are packed in under it.
+ */
+@media (max-width: 600px) and (orientation: portrait) {
+  main:not(.menu) {
+    --arena: min(100vw, calc(100dvh - 266px));
+    padding: 2px 0 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  header {
+    padding: 0 8px;
+  }
+
+  main:not(.menu) h1 {
+    font-size: 24px;
+  }
+
+  .tag {
+    font-size: 18px;
+  }
+
+  .controls {
+    grid-template: 'moves cycles' auto 'next next' auto 'actions actions' auto / minmax(0, 1fr) 104px;
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  .grid,
+  .queue {
+    grid-area: moves;
+  }
+
+  .grid {
+    gap: 4px;
+    grid-auto-rows: 46px;
+  }
+
+  .cell {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    font-size: clamp(14px, 3.95vw, 17px);
+    line-height: 0.9;
+    text-align: left;
+  }
+
+  .cell img {
+    flex: none;
+    width: clamp(22px, 7.2vw, 34px);
+    height: 40px;
+    margin: 0;
+    object-fit: cover;
+  }
+
+  .cell kbd {
+    display: none;
+  }
+
+  .cycles {
+    grid-area: cycles;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .cycles > svg {
+    height: 71px;
+    font-size: 23px;
+  }
+
+  .next {
+    grid-area: next;
+    font-size: 18px;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+
+  .actions button {
+    min-height: 40px;
+    padding: 0 2px;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .queue h2 {
+    font-size: 22px;
+  }
+
+  .queue ol {
+    max-height: 110px;
   }
 }

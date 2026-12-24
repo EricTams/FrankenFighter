@@ -16,9 +16,10 @@ import {
   type PartName,
   type Slot,
 } from './parts'
-import { BUILD_MS, PICK_MS, randomBuild, type Intent, type View } from './referee'
+import { BUILD_MS, PICK_MS, randomBuild, SHOWDOWN_MS, type Intent, type View } from './referee'
 import { SLOT_ATTACKS, type Side } from './rules'
 import { announce, COUNTDOWN, isMuted, playAttack, setMuted } from './sound'
+import { Showdown } from './Showdown'
 import { WinScreen } from './WinScreen'
 
 /** The same silhouette whatever is behind it, so its shape gives nothing away. */
@@ -50,6 +51,7 @@ export function MatchScreen({ code, view, send, onLeave, leaveLabel, notice }: P
   const [chosen, setChosen] = useState<{ n: number; slot: Slot } | null>(null)
   const [hearts, setHearts] = useState(view.hearts)
   const [word, setWord] = useState<string | null>(null)
+  const [striking, setStriking] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
   const invite = useRef<HTMLDialogElement>(null)
   const fight = useRef<Fight>(newFight(SECRET_BUILD, SECRET_BUILD))
@@ -109,15 +111,23 @@ export function MatchScreen({ code, view, send, onLeave, leaveLabel, notice }: P
       }
     } else if (phase === 'resolve' && now.round) {
       const { choices, damage } = now.round
-      startRound(fight.current, now.round)
+      const { round } = now
+      const timer = setTimeout(() => {
+        startRound(fight.current, round)
+        setStriking(true)
+      }, SHOWDOWN_MS)
       // A blow that lands makes a sound; if none does, both are heard clashing.
       const quiet = damage[0] + damage[1] === 0
       choices.forEach((c, i) => {
         const dealt = damage[i === 0 ? 1 : 0]
         if (dealt || quiet) {
-          playAttack(c.monster, dealt === 2 ? 'strong' : 'weak', HIT_AT - SOUND_LEAD)
+          playAttack(c.monster, dealt === 2 ? 'strong' : 'weak', SHOWDOWN_MS + HIT_AT - SOUND_LEAD)
         }
       })
+      return () => {
+        clearTimeout(timer)
+        setStriking(false)
+      }
     }
   }, [phase, m, n])
 
@@ -191,7 +201,14 @@ export function MatchScreen({ code, view, send, onLeave, leaveLabel, notice }: P
             )}
           </Banner>
         )}
-        {phase === 'resolve' && round && !notice && <Banner round={round} names={names} />}
+        {phase === 'resolve' &&
+          round &&
+          !notice &&
+          (striking ? (
+            <Banner round={round} names={names} />
+          ) : (
+            <Showdown round={round} names={names} />
+          ))}
         {word && (
           <div key={word} className="count" role="status">
             {word}

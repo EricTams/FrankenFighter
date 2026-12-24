@@ -57,8 +57,10 @@ export const PICK_MS = 5_000
 const GRACE_MS = 600
 /** "3, 2, 1, Fight!", and a breath. */
 const COUNTDOWN_MS = 2_950
-/** Long enough for the slowest knockout to finish, and the result to be read. */
-const ROUND_MS = 2_700
+/** The pause to show who beat whom, before the blows are thrown. */
+export const SHOWDOWN_MS = 1_800
+/** After that, long enough for the slowest knockout to finish. */
+const ROUND_MS = SHOWDOWN_MS + 2_700
 const WIN_MS = 6_000
 /** How long a dropped player's place is kept. */
 const DROP_MS = 15_000

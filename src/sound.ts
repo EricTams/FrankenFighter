@@ -31,6 +31,23 @@ export const COUNTDOWN = [
 ] as const
 
 const context = new AudioContext()
+
+// Otherwise an iPhone with its silent switch on plays nothing. Safari only.
+const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }
+if (audioSession) audioSession.type = 'playback'
+
+// Phones only let sound start during a touch, and stop it again after a call or
+// a lock, so every touch makes sure that it is on.
+for (const touch of ['pointerup', 'touchend', 'click', 'keydown']) {
+  window.addEventListener(
+    touch,
+    () => {
+      if (context.state !== 'running') context.resume().catch(() => {})
+    },
+    { capture: true, passive: true },
+  )
+}
+
 const output = context.createGain()
 output.connect(context.destination)
 
