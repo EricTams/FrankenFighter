@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.vite/
+
+# Source material the game does not use.
+Arena (old)/
+New Recording *.m4a
+image (3).webp
